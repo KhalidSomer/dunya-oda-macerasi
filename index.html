@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ff9eb5" />
+  <title>Dünya & Oda Macerası</title>
+  <style>
+    :root {
+      --bg: linear-gradient(180deg, #b8e8ff 0%, #fff4e6 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #2f2a3b;
+      --accent: #ff6b9d;
+      --accent-2: #6c63ff;
+      --shadow: 0 10px 24px rgba(47, 42, 59, 0.12);
+    }
+
+    body.weather-sunny { --bg: linear-gradient(180deg, #9fe3ff 0%, #fff3c4 100%); }
+    body.weather-rainy { --bg: linear-gradient(180deg, #7c97b3 0%, #cfe0ee 100%); }
+    body.weather-snowy { --bg: linear-gradient(180deg, #dceeff 0%, #ffffff 100%); }
+    body.weather-night { --bg: linear-gradient(180deg, #1d2549 0%, #403a6b 100%); color: #fff; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 92px;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .title-wrap small {
+      color: #6f6780;
+      font-size: 0.78rem;
+    }
+
+    .stars {
+      background: #fff3b0;
+      color: #7c5800;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .weather-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .weather-btn {
+      border: none;
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .weather-btn.active {
+      background: var(--accent-2);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel.active { display: block; }
+
+    .panel h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      color: #6f6780;
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .card-item {
+      background: #f8f6ff;
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .card-item:active { transform: scale(0.96); }
+    .card-item.selected { border-color: var(--accent); background: #fff0f6; }
+
+    .emoji-big { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .item-title { font-weight: 700; font-size: 0.92rem; }
+    .item-sub { font-size: 0.78rem; color: #6f6780; margin-top: 2px; }
+
+    .room-stage {
+      background: #fff7ed;
+      border: 3px dashed #f6c28b;
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+      min-height: 180px;
+    }
+
+    .furniture-row {
+      display: flex;
+      justify-content: space-around;
+      font-size: 2.2rem;
+      margin-bottom: 14px;
+    }
+
+    .toys-zone {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      min-height: 58px;
+      align-items: center;
+    }
+
+    .toy-btn {
+      font-size: 1.9rem;
+      border: none;
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      cursor: pointer;
+    }
+
+    .toy-btn.collected {
+      opacity: 0.25;
+      transform: scale(0.8);
+      pointer-events: none;
+    }
+
+    .action-btn {
+      width: 100%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .status-box {
+      margin-top: 12px;
+      background: #eefaf1;
+      color: #1f6b3a;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 8px;
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #5b546b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 2px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn span.ico { font-size: 1.25rem; }
+    .nav-btn.active {
+      background: #ffe3ee;
+      color: #d6336c;
+    }
+  </style>
+</head>
+<body class="weather-sunny">
+
+  <header class="topbar">
+    <div class="title-wrap">
+      <h1>🏡 Dünya &amp; Oda Macerası</h1>
+      <small>Anne &amp; Çocuk Özel Oyunu</small>
+    </div>
+    <div class="stars" id="starCounter">⭐ 0 Yıldız</div>
+  </header>
+
+  <div class="weather-bar" aria-label="Hava Durumu Kontrolü">
+    <button class="weather-btn active" onclick="setWeather('sunny', this)">☀️ Güneşli</button>
+    <button class="weather-btn" onclick="setWeather('rainy', this)">🌧️ Yağmurlu</button>
+    <button class="weather-btn" onclick="setWeather('snowy', this)">❄️ Karlı</button>
+    <button class="weather-btn" onclick="setWeather('night', this)">🌙 Gece</button>
+  </div>
+
+  <!-- EV & ÇOCUK ODASI -->
+  <section id="tab-home" class="panel active">
+    <h2>🛏️ Ev &amp; Çocuk Odası</h2>
+    <p class="subtitle">Yerdeki oyuncaklara dokunarak topla ve odanı düzenle!</p>
+
+    <div class="room-stage">
+      <div class="furniture-row" title="Oda Mobilyaları">
+        <span>🛏️</span>
+        <span>🚪</span>
+        <span>📚</span>
+        <span>🪴</span>
+      </div>
+      <div class="toys-zone" id="toysZone"></div>
+    </div>
+
+    <div class="status-box" id="roomStatus">Kalan oyuncak: 6 — Hepsini toplayınca +5 yıldız kazan!</div>
+    <button class="action-btn" onclick="resetToys()">🔄 Oyuncakları Tekrar Dağıt</button>
+  </section>
+
+  <!-- KAFE -->
+  <section id="tab-cafe" class="panel">
+    <h2>☕ Kafe</h2>
+    <p class="subtitle">Siparişini seç, servis yap ve yıldız kazan.</p>
+    <div class="grid-2">
+      <div class="card-item" onclick="serveItem('Sütlü Kahve', 'cafeStatus')">
+        <span class="emoji-big">☕</span>
+        <div class="item-title">Sütlü Kahve</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Çilekli Kek', 'cafeStatus')">
+        <span class="emoji-big">🍰</span>
+        <div class="item-title">Çilekli Kek</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Sıcak Çikolata', 'cafeStatus')">
+        <span class="emoji-big">🍫</span>
+        <div class="item-title">Sıcak Çikolata</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Kruvasan', 'cafeStatus')">
+        <span class="emoji-big">🥐</span>
+        <div class="item-title">Kruvasan</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+    </div>
+    <div class="status-box" id="cafeStatus">Kafede bir sipariş seçin!</div>
+  </section>
+
+  <!-- RESTORAN -->
+  <section id="tab-restaurant" class="panel">
+    <h2>🍝 Restoran</h2>
+    <p class="subtitle">Lezzetli yemekleri hazırla ve masaya götür.</p>
+    <div class="grid-2">
+      <div class="card-item" onclick="serveItem('Pizza', 'restStatus')">
+        <span class="emoji-big">🍕</span>
+        <div class="item-title">Pizza</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Makarna', 'restStatus')">
+        <span class="emoji-big">🍝</span>
+        <div class="item-title">Makarna</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Salata', 'restStatus')">
+        <span class="emoji-big">🥗</span>
+        <div class="item-title">Salata</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Dondurma', 'restStatus')">
+        <span class="emoji-big">🍨</span>
+        <div class="item-title">Dondurma</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+    </div>
+    <div class="status-box" id="restStatus">Restoranda bir yemek seçin!</div>
+  </section>
+
+  <!-- KUAFÖR -->
+  <section id="tab-salon" class="panel">
+    <h2>💇‍♀️ Kuaför</h2>
+    <p class="subtitle">Yeni bir saç modeli ve bakım seç!</p>
+    <div class="grid-2">
+      <div class="card-item" onclick="serveItem('Örgülü Saç Modeli', 'salonStatus')">
+        <span class="emoji-big">🎀</span>
+        <div class="item-title">Örgülü Model</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Saç Kesimi', 'salonStatus')">
+        <span class="emoji-big">✂️</span>
+        <div class="item-title">Saç Kesimi</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Taç & Toka Süsleme', 'salonStatus')">
+        <span class="emoji-big">👑</span>
+        <div class="item-title">Taç &amp; Toka</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+      <div class="card-item" onclick="serveItem('Renkli Saç Spreyi', 'salonStatus')">
+        <span class="emoji-big">✨</span>
+        <div class="item-title">Işıltılı Sprey</div>
+        <div class="item-sub">+1 Yıldız</div>
+      </div>
+    </div>
+    <div class="status-box" id="salonStatus">Kuaförde bir stil seçin!</div>
+  </section>
+
+  <!-- 8 ÜLKE SEYAHAT -->
+  <section id="tab-travel" class="panel">
+    <h2>✈️ 8 Ülke Seyahati</h2>
+    <p class="subtitle">Gitmek istediğin ülkeye dokun ve geziye başla!</p>
+    <div class="grid-2" id="countriesGrid"></div>
+    <div class="status-box" id="travelStatus">Bir ülke seçip seyahat edin!</div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="openTab('home', this)"><span class="ico">🏡</span>Ev</button>
+    <button class="nav-btn" onclick="openTab('cafe', this)"><span class="ico">☕</span>Kafe</button>
+    <button class="nav-btn" onclick="openTab('restaurant', this)"><span class="ico">🍝</span>Restoran</button>
+    <button class="nav-btn" onclick="openTab('salon', this)"><span class="ico">💇‍♀️</span>Kuaför</button>
+    <button class="nav-btn" onclick="openTab('travel', this)"><span class="ico">✈️</span>Ülkeler</button>
+  </nav>
+
+  <script>
+    let stars = Number(localStorage.getItem('dom_stars') || 0);
+    const toyList = ['🧸', '🚗', '🧩', '🎨', '⚽', '🪆'];
+    let collectedCount = 0;
+
+    const countries = [
+      { flag: '🇹🇷', name: 'Türkiye', note: 'Kapadokya balonları!' },
+      { flag: '🇯🇵', name: 'Japonya', note: 'Kiraz çiçekleri!' },
+      { flag: '🇫🇷', name: 'Fransa', note: 'Eyfel Kulesi!' },
+      { flag: '🇮🇹', name: 'İtalya', note: 'Venedik kanalları!' },
+      { flag: '🇪🇬', name: 'Mısır', note: 'Piramitler!' },
+      { flag: '🇧🇷', name: 'Brezilya', note: 'Tropikal sahiller!' },
+      { flag: '🇬🇧', name: 'İngiltere', note: 'Kırmızı otobüsler!' },
+      { flag: '🇳🇴', name: 'Norveç', note: 'Kuzey ışıkları!' }
+    ];
+
+    function updateStars(amount = 0) {
+      stars += amount;
+      localStorage.setItem('dom_stars', stars);
+      document.getElementById('starCounter').textContent = `⭐ ${stars} Yıldız`;
+    }
+
+    function setWeather(mode, btn) {
+      document.body.className = `weather-${mode}`;
+      document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function resetToys() {
+      collectedCount = 0;
+      const zone = document.getElementById('toysZone');
+      zone.innerHTML = '';
+      toyList.forEach(emoji => {
+        const b = document.createElement('button');
+        b.className = 'toy-btn';
+        b.textContent = emoji;
+        b.onclick = () => {
+          if (b.classList.contains('collected')) return;
+          b.classList.add('collected');
+          collectedCount++;
+          const remaining = toyList.length - collectedCount;
+          if (remaining === 0) {
+            updateStars(5);
+            document.getElementById('roomStatus').textContent = '🎉 Harika! Tüm oyuncaklar toplandı (+5 yıldız)!';
+          } else {
+            document.getElementById('roomStatus').textContent = `Kalan oyuncak: ${remaining} — Hepsini toplayınca +5 yıldız kazan!`;
+          }
+        };
+        zone.appendChild(b);
+      });
+      document.getElementById('roomStatus').textContent = `Kalan oyuncak: ${toyList.length} — Hepsini toplayınca +5 yıldız kazan!`;
+    }
+
+    function serveItem(label, statusId) {
+      updateStars(1);
+      document.getElementById(statusId).textContent = `✅ ${label} hazırlandı! (+1 yıldız)`;
+    }
+
+    function renderCountries() {
+      const grid = document.getElementById('countriesGrid');
+      grid.innerHTML = '';
+      countries.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'card-item';
+        card.innerHTML = `<span class="emoji-big">${c.flag}</span><div class="item-title">${c.name}</div><div class="item-sub">${c.note}</div>`;
+        card.onclick = () => {
+          document.querySelectorAll('#countriesGrid .card-item').forEach(el => el.classList.remove('selected'));
+          card.classList.add('selected');
+          updateStars(2);
+          document.getElementById('travelStatus').textContent = `✈️ ${c.name}'ya ulaştın! ${c.note} (+2 yıldız)`;
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    updateStars(0);
+    resetToys();
+    renderCountries();
+  </script>
+</body>
+</html>
